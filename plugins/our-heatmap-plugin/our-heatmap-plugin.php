@@ -28,7 +28,7 @@ add_action( 'wp_enqueue_scripts', function() {
 add_shortcode( 'our_heatmap', function() {
     // return '<p>testesttest</p>';
     return '<div>
-              <h2 class="widget-title">THE SPACE IS NOW <span id="raumstatus"></span></h2>
+              <h2 class="widget-title">Our space is now <span id="raumstatus"></span></h2>
               <div id="heatmap" />
             </div>';
 });

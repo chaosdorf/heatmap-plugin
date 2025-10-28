@@ -45,8 +45,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (!ctx) return;
 
   try {
-    // const period = "MONTH";
-    const period = "EVERYTHING"; // FIXME: just for testing
+    const period = "MONTH";
+    // const period = "EVERYTHING"; // FIXME: just for testing
 
     const res = await fetch("https://mapall.space/heatmap/json.php?id=Chaosdorf&period=" + period);
     const data = await res.json();
@@ -64,6 +64,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const now = new Date();
     const hours = now.getHours();
 
+    console.log(weekday, hours);
+
 
     // remove averages from data (25th entry)
     let dataWithoutAvg = {};
@@ -72,13 +74,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     const nextEightHours = Object.keys(dataWithoutAvg).reduce((acc, key) => {
-      if (acc.length > 8) return acc;
-
-      if (weekday.toString() === key) {
+      if ((weekday + 1).toString() === key) {
         acc.push(...dataWithoutAvg[key].slice(hours, hours + 8 - acc.length));
       }
 
-      if (acc.length < 8 && parseInt(key) == (weekday + 1) % 7) {
+      console.log(weekday+2 % 7);
+
+
+      if (acc.length < 8 && parseInt(key) == ((weekday + 2) % 7)) {
         acc.push(...dataWithoutAvg[key].slice(0, 8 - acc.length));
       }
 
@@ -91,9 +94,31 @@ document.addEventListener("DOMContentLoaded", async () => {
     nextEightHours.forEach((value, index) => {
       const hourDiv = document.createElement("div");
       hourDiv.className = "heatmap-hour";
-      hourDiv.style.backgroundColor = gradientColor(100 - (value * 100));
-      hourDiv.title = `Hour ${ (hours + index) % 24 }: ${ (value * 100).toFixed(2) }% busy`;
-      hourDiv.style.flex = "1";
+
+      const squareDiv = document.createElement("div");
+      squareDiv.className = "heatmap-square";
+      squareDiv.style.backgroundColor = gradientColor(100 - (value * 100));
+      squareDiv.title = `Hour ${(hours + index) % 24}: ${(value * 100).toFixed(2)}% busy`;
+
+      const percentageSpan = document.createElement("span");
+      percentageSpan.className = "heatmap-percentage";
+      percentageSpan.textContent = `${(value * 100).toFixed(0)} %`;
+
+      squareDiv.appendChild(percentageSpan);
+
+      hourDiv.append(squareDiv);
+
+      const labelP = document.createElement("p");
+      labelP.className = "heatmap-label";
+
+      if (index == 0) {
+        labelP.textContent = "Now";
+      } else {
+        labelP.textContent = (hours + index) % 24;
+      }
+
+      hourDiv.appendChild(labelP);
+
       heatmapDiv.appendChild(hourDiv);
     });
   } catch (err) {
